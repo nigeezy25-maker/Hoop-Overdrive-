@@ -1,0 +1,6 @@
+{
+  "name": "Hoop Overdrive",
+  "description": "1v1 Anime Basketball Match-3 Battle Game featuring tactical offense/defense gem mechanics, dramatic canvas court animations, and Meteor Overdrive super moves.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #03050C;
+    color: #f8fafc;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+}
+
+.font-display {
+  font-family: 'Barlow Condensed', sans-serif;
+}
+
+.font-mono-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Arcade Fighting-Game Slanted Clip Paths */
+.clip-slant-left {
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+
+.clip-slant-right {
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 100%, 10px 100%);
+}
+
+.clip-hex-plate {
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 8px 100%, 0 50%);
+}
+
+@keyframes floatUpFade {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.6);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(-8px) scale(1.18);
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(-24px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-38px) scale(0.9);
+  }
+}
+
+.animate-float-up {
+  animation: floatUpFade 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Elastic Squish & Stretch Gem Landing Physics */
+@keyframes gemSquishDrop {
+  0% {
+    transform: translateY(-56px) scaleX(0.78) scaleY(1.25);
+    opacity: 0.2;
+  }
+  55% {
+    transform: translateY(5px) scaleX(1.18) scaleY(0.82);
+    opacity: 1;
+  }
+  78% {
+    transform: translateY(-2px) scaleX(0.94) scaleY(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0) scaleX(1) scaleY(1);
+    opacity: 1;
+  }
+}
+
+.animate-gem-drop {
+  animation: gemSquishDrop 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Subtle Idle Arcade Token Bobbing */
+@keyframes tokenFloat {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-2.5px) scale(1.02);
+  }
+}
+
+.animate-token-bob {
+  animation: tokenFloat 2.8s ease-in-out infinite;
+}
+
+/* Match Shatter Burst */
+@keyframes gemShatter {
+  0% {
+    transform: scale(1);
+    filter: brightness(1.5);
+    opacity: 1;
+  }
+  40% {
+    transform: scale(1.32);
+    filter: brightness(2.5);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(0.2);
+    filter: brightness(3);
+    opacity: 0;
+  }
+}
+
+.animate-gem-shatter {
+  animation: gemShatter 0.26s ease-out forwards;
+}
