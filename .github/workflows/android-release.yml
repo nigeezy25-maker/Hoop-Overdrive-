@@ -35,10 +35,14 @@ jobs:
       - name: Sync Capacitor Android project
         run: |
           npm install --no-save --legacy-peer-deps @capacitor/core@8 @capacitor/android@8 @capacitor/cli@8
+          if [ ! -f "capacitor.config.json" ] && [ ! -f "capacitor.config.ts" ]; then
+            printf '{\n  "appId": "com.hoopoverdrive.game",\n  "appName": "Hoop Overdrive",\n  "webDir": "dist"\n}\n' > capacitor.config.json
+          fi
           if [ ! -d "android" ]; then
-            npx --yes @capacitor/cli@8 add android
+            npx --yes @capacitor/cli@8 add android "Hoop Overdrive" com.hoopoverdrive.game
           fi
           npx --yes @capacitor/cli@8 sync android
+
 
 
 
