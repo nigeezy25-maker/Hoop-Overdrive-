@@ -31,8 +31,14 @@ jobs:
           npm install --legacy-peer-deps
           npm run build
 
+      
       - name: Sync Capacitor Android project
-        run: npx --yes @capacitor/cli@8 sync android
+        run: |
+          npm install --no-save --legacy-peer-deps @capacitor/core@8 @capacitor/android@8 @capacitor/cli@8
+          if [ ! -d "android" ]; then
+            npx --yes @capacitor/cli@8 add android
+          fi
+          npx --yes @capacitor/cli@8 sync android
 
 
 
