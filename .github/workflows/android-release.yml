@@ -32,7 +32,8 @@ jobs:
           npm run build
 
       - name: Sync Capacitor Android project
-        run: npx cap sync android
+        run: npx --yes @capacitor/cli@8 cap sync android
+
 
       - name: Decode Release Keystore
         env:
