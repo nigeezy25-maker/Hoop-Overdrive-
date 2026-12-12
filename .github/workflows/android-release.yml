@@ -24,14 +24,12 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-          
 
       - name: Install dependencies & build web bundle
         run: |
           npm install --legacy-peer-deps
           npm run build
 
-      
       - name: Sync Capacitor Android project
         run: |
           npm install --no-save --legacy-peer-deps @capacitor/core@8 @capacitor/android@8 @capacitor/cli@8
@@ -43,9 +41,6 @@ jobs:
           fi
           npx --yes @capacitor/cli@8 sync android
 
-
-
-
       - name: Decode Release Keystore
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -53,10 +48,10 @@ jobs:
           mkdir -p android/app
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/release.jks
 
-       - name: Configure release signing & Gradlew
+      - name: Configure release signing & Gradlew
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEYSTORE_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x android/gradlew
@@ -88,7 +83,6 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: ./gradlew bundleRelease assembleRelease
 
-
       - name: Clean up temporary keystore
         if: always()
         run: rm -f android/app/release.jks
@@ -99,10 +93,3 @@ jobs:
           name: hoop-overdrive-release-aab
           path: android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
-
-      - name: Upload Test APK Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: hoop-overdrive-release-apk
-          path: android/app/build/outputs/apk/release/app-release.apk
-          if-no-files-found: warn
