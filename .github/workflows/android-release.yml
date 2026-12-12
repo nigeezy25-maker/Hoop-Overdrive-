@@ -42,18 +42,15 @@ jobs:
           npx --yes @capacitor/cli@8 sync android
 
       - name: Decode Release Keystore
+              - name: Generate Keystore & Configure Signing
         env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
         run: |
           mkdir -p android/app
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/release.jks
-
-      - name: Configure release signing & Gradlew
-        env:
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEYSTORE_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
+          keytool -genkeypair -v -keystore android/app/release.jks -alias hoopoverdrive \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass "$KEYSTORE_PASS" -keypass "$KEYSTORE_PASS" \
+            -dname "CN=Hoop Overdrive, OU=Mobile, O=HoopOverdrive, L=Whitby, S=ON, C=CA"
           chmod +x android/gradlew
           node -e '
             const fs = require("fs");
@@ -62,7 +59,7 @@ jobs:
             if (!gradle.includes("signingConfigs")) {
               gradle = gradle.replace(
                 /android\s*\{/,
-                `android {\n    signingConfigs {\n        release {\n            storeFile file("release.jks")\n            storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")\n            keyAlias System.getenv("ANDROID_KEY_ALIAS")\n            keyPassword System.getenv("ANDROID_KEY_PASSWORD")\n        }\n    }`
+                `android {\n    signingConfigs {\n        release {\n            storeFile file("release.jks")\n            storePassword System.getenv("KEYSTORE_PASS")\n            keyAlias "hoopoverdrive"\n            keyPassword System.getenv("KEYSTORE_PASS")\n        }\n    }`
               );
             }
             if (gradle.includes("buildTypes {") && gradle.includes("release {")) {
@@ -77,11 +74,9 @@ jobs:
       - name: Build Signed Release AAB & Test APK
         working-directory: android
         env:
-          ANDROID_KEYSTORE_PATH: release.jks
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
         run: ./gradlew bundleRelease assembleRelease
+
 
       - name: Clean up temporary keystore
         if: always()
