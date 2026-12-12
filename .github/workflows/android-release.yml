@@ -41,42 +41,35 @@ jobs:
           fi
           npx --yes @capacitor/cli@8 sync android
 
-      - name: Decode Release Keystore
-              - name: Generate Keystore & Configure Signing
-        env:
-          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+      - name: Generate Keystore & Configure Signing
         run: |
           mkdir -p android/app
+          rm -f android/app/release.jks
           keytool -genkeypair -v -keystore android/app/release.jks -alias hoopoverdrive \
             -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass "$KEYSTORE_PASS" -keypass "$KEYSTORE_PASS" \
+            -storepass "HoopTestPass123" -keypass "HoopTestPass123" \
             -dname "CN=Hoop Overdrive, OU=Mobile, O=HoopOverdrive, L=Whitby, S=ON, C=CA"
           chmod +x android/gradlew
           node -e '
             const fs = require("fs");
             const path = "android/app/build.gradle";
             let gradle = fs.readFileSync(path, "utf8");
-            if (!gradle.includes("signingConfigs")) {
-              gradle = gradle.replace(
-                /android\s*\{/,
-                `android {\n    signingConfigs {\n        release {\n            storeFile file("release.jks")\n            storePassword System.getenv("KEYSTORE_PASS")\n            keyAlias "hoopoverdrive"\n            keyPassword System.getenv("KEYSTORE_PASS")\n        }\n    }`
-              );
-            }
-            if (gradle.includes("buildTypes {") && gradle.includes("release {")) {
-              gradle = gradle.replace(
-                /(buildTypes\s*\{[\s\S]*?release\s*\{)/,
-                "$1\n            signingConfig signingConfigs.release"
-              );
-            }
+            gradle = gradle.replace(/signingConfigs\s*\{[\s\S]*?\n\s*\}/g, "");
+            gradle = gradle.replace(/signingConfig\s+signingConfigs\.\w+/g, "");
+            gradle = gradle.replace(
+              /android\s*\{/,
+              `android {\n    signingConfigs {\n        release {\n            storeFile file("release.jks")\n            storePassword "HoopTestPass123"\n            keyAlias "hoopoverdrive"\n            keyPassword "HoopTestPass123"\n        }\n    }`
+            );
+            gradle = gradle.replace(
+              /(buildTypes\s*\{[\s\S]*?release\s*\{)/,
+              "$1\n            signingConfig signingConfigs.release"
+            );
             fs.writeFileSync(path, gradle, "utf8");
           '
 
       - name: Build Signed Release AAB & Test APK
         working-directory: android
-        env:
-          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
         run: ./gradlew bundleRelease assembleRelease
-
 
       - name: Clean up temporary keystore
         if: always()
